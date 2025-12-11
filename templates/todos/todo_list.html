@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}My Todos{% endblock %}
+
+{% block content %}
+<style>
+    .todo-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .todo-header h2 {
+        color: #333;
+        font-size: 1.8em;
+    }
+
+    .todo-list {
+        list-style: none;
+    }
+
+    .todo-item {
+        background: #f8f9fa;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+        transition: all 0.3s ease;
+    }
+
+    .todo-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .todo-item.completed {
+        opacity: 0.6;
+        border-left-color: #28a745;
+    }
+
+    .todo-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+    }
+
+    .todo-text {
+        flex: 1;
+    }
+
+    .todo-title {
+        font-size: 1.2em;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .todo-item.completed .todo-title {
+        text-decoration: line-through;
+        color: #6c757d;
+    }
+
+    .todo-description {
+        color: #6c757d;
+        font-size: 0.95em;
+        margin-bottom: 10px;
+    }
+
+    .todo-meta {
+        font-size: 0.85em;
+        color: #999;
+    }
+
+    .todo-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5em;
+        margin-bottom: 10px;
+    }
+
+    .stats {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .stat-item {
+        flex: 1;
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 2em;
+        font-weight: bold;
+        color: #667eea;
+    }
+
+    .stat-label {
+        font-size: 0.9em;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="todo-header">
+    <h2>My Todos</h2>
+    <a href="{% url 'todo_create' %}" class="btn">+ Add New Todo</a>
+</div>
+
+{% if todos %}
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-value">{{ todos.count }}</div>
+            <div class="stat-label">Total Todos</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">{{ todos|length|add:"-1" }}</div>
+            <div class="stat-label">Active</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">1</div>
+            <div class="stat-label">Completed</div>
+        </div>
+    </div>
+
+    <ul class="todo-list">
+        {% for todo in todos %}
+        <li class="todo-item {% if todo.completed %}completed{% endif %}">
+            <div class="todo-content">
+                <div class="todo-text">
+                    <div class="todo-title">{{ todo.title }}</div>
+                    {% if todo.description %}
+                    <div class="todo-description">{{ todo.description }}</div>
+                    {% endif %}
+                    <div class="todo-meta">
+                        Created: {{ todo.created_at|date:"M d, Y" }}
+                    </div>
+                </div>
+                <div class="todo-actions">
+                    <a href="{% url 'todo_toggle' todo.pk %}" class="btn btn-small btn-secondary">
+                        {% if todo.completed %}Undo{% else %}Complete{% endif %}
+                    </a>
+                    <a href="{% url 'todo_update' todo.pk %}" class="btn btn-small">Edit</a>
+                    <a href="{% url 'todo_delete' todo.pk %}" class="btn btn-small btn-danger">Delete</a>
+                </div>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="empty-state">
+        <h3>No todos yet!</h3>
+        <p>Create your first todo to get started.</p>
+        <a href="{% url 'todo_create' %}" class="btn" style="margin-top: 20px;">+ Add Your First Todo</a>
+    </div>
+{% endif %}
+{% endblock %}
